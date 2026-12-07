@@ -34,5 +34,5 @@ proc readRawNvmeSmartData*(device: cint): array[512, byte] =
   )
   let code = ioctl(device, NVME_ADMIN_CMD, addr cmd)
   if code < 0:
-    raise newException(CatchableError, fmt"ioctl failed")
+    raise newException(IOError, fmt"ioctl failed")
 

@@ -1,6 +1,7 @@
 import internal/ioctl, internal/nvmeparse, posix, std/strformat
 
-export NVMeSmartData
+export NvmeSmartData
+# NvmeSmartData BigInt getters
 export dataRead, dataWritten, hostReads, hostWrites, busyTime, powerCycles
 export powerOnHours, unsafeShutdowns, mediaErrors, errorLogEntries
 
@@ -9,40 +10,30 @@ export powerOnHours, unsafeShutdowns, mediaErrors, errorLogEntries
 ## Important: this library is only intended for use on POSIX systems and
 ## requires root priveleges as raw I/O is root-only
 
-proc readNvmeSmartData*(deviceFd: cint): NvmeSmartData =
-  ## readNvmeSmartData overalod that reads smart data of an NVMe drive whose
-  ## low-level file descriptor was provided
-  ## You should use this with either posix.open or File.getFileHandle
+proc readNvmeSmartData*(deviceFd: cint): NvmeSmartData
+  {.raises: [IOError], tags: [ReadIOEffect].}  =
+  ## Returns SMART data reported by the NVMe block device under the `deviceFd` file descriptor
   ##
-  ## Args:
-  ##     deviceFd: cint - low-level file descriptor of the drive
-  ## Returns:
-  ##     NvmeSmartData - smart data structure
+  ## Intended to be used with posix.open or File.getFileHandle
+  ##
+  ## Requires root priveleges
   let smartData = readRawNvmeSmartData(deviceFd)
   return castNvmeSmartData(smartData)
 
-proc readNvmeSmartData*(device: File): NvmeSmartData =
-  ## readNvmeSmartData overalod that reads smart data of an NVMe drive whose
-  ## File wrapper was provided. Make sure that the file is opened with
-  ## fmRead, fmReadWrite or fmReadWriteExisting
+proc readNvmeSmartData*(device: File): NvmeSmartData
+  {.raises: [IOError], tags: [ReadIOEffect].} =
+  ## Returns SMART data reported by the NVMe block `device`
   ##
-  ## Args:
-  ##     device: File
-  ## Returns:
-  ##     NvmeSmartData - smart data structure
-  ##
-  ## Note: internally, this proc extracts the low-level file descriptor and
-  ## uses it with a readNvmeSmartData overload that accepts those
+  ## Requires root priveleges
   return readNvmeSmartData(device.getFileHandle)
 
-proc readNvmeSmartData*(device: string="/dev/nvme0"): NvmeSmartData =
-  ## readNvmeSmartData overalod that reads smart data of an NVMe drive whose
-  ## POSIX path was provided
+proc readNvmeSmartData*(device: string="/dev/nvme0"): NvmeSmartData
+  {.raises: [IOError], tags: [ReadIOEffect].} =
+  ## Opens an NVMe block `device` file and returns the SMART data it reported
   ##
-  ## Args:
-  ##     device: string - the device path (for example, "/dev/nvme0")
-  ## Returns:
-  ##     NvmeSmartData - smart data structure
+  ## An example `device` string: "/dev/nvme0"
+  ##
+  ## Requires root priveleges
   let fd = posix.open(device, O_RDONLY)
   if fd < 0:
     raise newException(IOError, fmt"could not open device {device}")
