@@ -8,7 +8,7 @@ export powerOnHours, unsafeShutdowns, mediaErrors, errorLogEntries
 ## A simple library for reading SMART data
 ##
 ## Important: this library is only intended for use on POSIX systems and
-## requires root priveleges as raw I/O is root-only
+## requires root privileges as raw I/O is root-only
 
 proc readNvmeSmartData*(deviceFd: cint): NvmeSmartData
   {.raises: [IOError], tags: [ReadIOEffect].}  =
@@ -16,7 +16,7 @@ proc readNvmeSmartData*(deviceFd: cint): NvmeSmartData
   ##
   ## Intended to be used with posix.open or File.getFileHandle
   ##
-  ## Requires root priveleges
+  ## Requires root privileges
   let smartData = readRawNvmeSmartData(deviceFd)
   return castNvmeSmartData(smartData)
 
@@ -24,7 +24,7 @@ proc readNvmeSmartData*(device: File): NvmeSmartData
   {.raises: [IOError], tags: [ReadIOEffect].} =
   ## Returns SMART data reported by the NVMe block `device`
   ##
-  ## Requires root priveleges
+  ## Requires root privileges
   return readNvmeSmartData(device.getFileHandle)
 
 proc readNvmeSmartData*(device: string="/dev/nvme0"): NvmeSmartData
@@ -33,7 +33,7 @@ proc readNvmeSmartData*(device: string="/dev/nvme0"): NvmeSmartData
   ##
   ## An example `device` string: "/dev/nvme0"
   ##
-  ## Requires root priveleges
+  ## Requires root privileges
   let fd = posix.open(device, O_RDONLY)
   if fd < 0:
     raise newException(IOError, fmt"could not open device {device}")

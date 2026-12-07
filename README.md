@@ -12,7 +12,7 @@ echo fmt"Data written: {$smartData.dataWritten}" # a BigInt getter, since data_w
 echo fmt"Power cycles: {$smartData.powerCycles}" # also a BigInt getter
 ```
 
-Only works on POSIX systems and requires root priveleges, since raw I/O is root-only.
+Only works on POSIX systems and requires root privileges, since raw I/O is root-only.
 
 ## Dependencies:
 - [BigInts](https://github.com/nim-lang/bigints)
